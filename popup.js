@@ -111,7 +111,7 @@ class PopupManager {
 
   openSettings() {
     // Показываем справку по использованию
-    const helpText = `
+    const helpText = `n
       🎯 Как использовать:
       
       • YouTube Shorts - включить/выключить блокировку Shorts
