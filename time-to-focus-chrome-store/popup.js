@@ -46,13 +46,14 @@ class PopupManager {
 
   async loadStatus() {
     try {
-      const result = await chrome.storage.sync.get(['shortsBlockerEnabled']);
-      const isEnabled = result.shortsBlockerEnabled !== false;
+      const result = await chrome.storage.sync.get(['youtubeShortsEnabled', 'tiktokEnabled']);
+      const youtubeEnabled = result.youtubeShortsEnabled !== false; // По умолчанию включено
+      const tiktokEnabled = result.tiktokEnabled !== false; // По умолчанию включено
       
-      this.elements.youtubeToggle.checked = isEnabled;
-      this.elements.tiktokToggle.checked = isEnabled;
+      this.elements.youtubeToggle.checked = youtubeEnabled;
+      this.elements.tiktokToggle.checked = tiktokEnabled;
       
-      this.updateStatus(isEnabled);
+      this.updateStatus(youtubeEnabled || tiktokEnabled);
     } catch (error) {
       console.error('Ошибка загрузки статуса:', error);
       // По умолчанию включено
@@ -74,12 +75,15 @@ class PopupManager {
 
   async toggleYouTube(enabled) {
     try {
-      await chrome.storage.sync.set({ shortsBlockerEnabled: enabled });
-      this.updateStatus(enabled);
-      this.showNotification(enabled ? 'Блокировка включена' : 'Блокировка отключена');
+      await chrome.storage.sync.set({ youtubeShortsEnabled: enabled });
       
-      // Синхронизируем оба переключателя
-      this.elements.tiktokToggle.checked = enabled;
+      // Получаем текущее состояние TikTok для обновления общего статуса
+      const result = await chrome.storage.sync.get(['tiktokEnabled']);
+      const tiktokEnabled = result.tiktokEnabled !== false;
+      const anyEnabled = enabled || tiktokEnabled;
+      
+      this.updateStatus(anyEnabled);
+      this.showNotification(enabled ? 'YouTube Shorts блокировка включена' : 'YouTube Shorts блокировка отключена');
     } catch (error) {
       console.error('Ошибка изменения настройки:', error);
       this.elements.youtubeToggle.checked = !enabled;
@@ -88,12 +92,15 @@ class PopupManager {
 
   async toggleTikTok(enabled) {
     try {
-      await chrome.storage.sync.set({ shortsBlockerEnabled: enabled });
-      this.updateStatus(enabled);
-      this.showNotification(enabled ? 'Блокировка включена' : 'Блокировка отключена');
+      await chrome.storage.sync.set({ tiktokEnabled: enabled });
       
-      // Синхронизируем оба переключателя
-      this.elements.youtubeToggle.checked = enabled;
+      // Получаем текущее состояние YouTube для обновления общего статуса
+      const result = await chrome.storage.sync.get(['youtubeShortsEnabled']);
+      const youtubeEnabled = result.youtubeShortsEnabled !== false;
+      const anyEnabled = enabled || youtubeEnabled;
+      
+      this.updateStatus(anyEnabled);
+      this.showNotification(enabled ? 'TikTok блокировка включена' : 'TikTok блокировка отключена');
     } catch (error) {
       console.error('Ошибка изменения настройки:', error);
       this.elements.tiktokToggle.checked = !enabled;
@@ -111,7 +118,7 @@ class PopupManager {
 
   openSettings() {
     // Показываем справку по использованию
-    const helpText = `
+    const helpText = `n
       🎯 Как использовать:
       
       • YouTube Shorts - включить/выключить блокировку Shorts

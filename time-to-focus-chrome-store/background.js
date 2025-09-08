@@ -4,7 +4,8 @@ chrome.runtime.onInstalled.addListener(() => {
   
   // Устанавливаем настройки по умолчанию
   chrome.storage.sync.set({
-    shortsBlockerEnabled: true
+    youtubeShortsEnabled: true,
+    tiktokEnabled: true
   });
 });
 
@@ -12,15 +13,29 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'getStatus') {
     // Получаем статус блокировки
-    chrome.storage.sync.get(['shortsBlockerEnabled'], (result) => {
-      sendResponse({ enabled: result.shortsBlockerEnabled !== false });
+    chrome.storage.sync.get(['youtubeShortsEnabled', 'tiktokEnabled'], (result) => {
+      const youtubeEnabled = result.youtubeShortsEnabled !== false;
+      const tiktokEnabled = result.tiktokEnabled !== false;
+      sendResponse({ 
+        youtubeEnabled: youtubeEnabled,
+        tiktokEnabled: tiktokEnabled,
+        anyEnabled: youtubeEnabled || tiktokEnabled
+      });
     });
     return true; // Асинхронный ответ
   }
   
-  if (request.action === 'setStatus') {
-    // Устанавливаем статус блокировки
-    chrome.storage.sync.set({ shortsBlockerEnabled: request.enabled }, () => {
+  if (request.action === 'setYouTubeStatus') {
+    // Устанавливаем статус блокировки YouTube
+    chrome.storage.sync.set({ youtubeShortsEnabled: request.enabled }, () => {
+      sendResponse({ success: true });
+    });
+    return true;
+  }
+
+  if (request.action === 'setTikTokStatus') {
+    // Устанавливаем статус блокировки TikTok
+    chrome.storage.sync.set({ tiktokEnabled: request.enabled }, () => {
       sendResponse({ success: true });
     });
     return true;

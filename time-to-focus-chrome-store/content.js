@@ -23,10 +23,15 @@ class YouTubeShortsBlocker {
 
   async loadSettings() {
     try {
-      const result = await chrome.storage.sync.get(['shortsBlockerEnabled']);
-      this.isEnabled = result.shortsBlockerEnabled !== false; // По умолчанию включено
+      const result = await chrome.storage.sync.get(['youtubeShortsEnabled', 'tiktokEnabled']);
+      this.youtubeEnabled = result.youtubeShortsEnabled !== false; // По умолчанию включено
+      this.tiktokEnabled = result.tiktokEnabled !== false; // По умолчанию включено
+      this.isEnabled = this.youtubeEnabled; // Для YouTube страниц
     } catch (error) {
       console.log('YouTube Shorts Blocker: Ошибка загрузки настроек:', error);
+      this.youtubeEnabled = true;
+      this.tiktokEnabled = true;
+      this.isEnabled = true;
     }
   }
 
@@ -214,15 +219,17 @@ class YouTubeShortsBlocker {
   }
 
   // Методы для управления блокировкой
-  enable() {
+  enableYouTube() {
+    this.youtubeEnabled = true;
     this.isEnabled = true;
     this.startBlocking();
-    chrome.storage.sync.set({ shortsBlockerEnabled: true });
+    chrome.storage.sync.set({ youtubeShortsEnabled: true });
   }
 
-  disable() {
+  disableYouTube() {
+    this.youtubeEnabled = false;
     this.isEnabled = false;
-    chrome.storage.sync.set({ shortsBlockerEnabled: false });
+    chrome.storage.sync.set({ youtubeShortsEnabled: false });
     
     // Показываем скрытые элементы
     const hiddenElements = document.querySelectorAll('[data-shorts-blocked="true"]');
@@ -232,11 +239,29 @@ class YouTubeShortsBlocker {
     });
   }
 
-  toggle() {
-    if (this.isEnabled) {
-      this.disable();
+  enableTikTok() {
+    this.tiktokEnabled = true;
+    chrome.storage.sync.set({ tiktokEnabled: true });
+  }
+
+  disableTikTok() {
+    this.tiktokEnabled = false;
+    chrome.storage.sync.set({ tiktokEnabled: false });
+  }
+
+  toggleYouTube() {
+    if (this.youtubeEnabled) {
+      this.disableYouTube();
     } else {
-      this.enable();
+      this.enableYouTube();
+    }
+  }
+
+  toggleTikTok() {
+    if (this.tiktokEnabled) {
+      this.disableTikTok();
+    } else {
+      this.enableTikTok();
     }
   }
 }
