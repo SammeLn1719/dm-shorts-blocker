@@ -280,3 +280,36 @@ input:checked + .toggle-slider:before {
     grid-template-columns: 1fr;
   }
 }
+
+/* Controls Section */
+.controls-section {
+  margin: 20px 0;
+}
+
+.control-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.control-item:last-child {
+  border-bottom: none;
+}
+
+.control-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-icon {
+  font-size: 18px;
+}
+
+.control-title {
+  font-weight: 500;
+  color: #333;
+  font-size: 14px;
+}

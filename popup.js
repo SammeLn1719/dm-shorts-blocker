@@ -1,11 +1,7 @@
-// YouTube Shorts Blocker - Popup Script
+// Time to Focus - Popup Script
 class PopupManager {
   constructor() {
     this.elements = {};
-    this.stats = {
-      blocked: 0,
-      redirected: 0
-    };
     this.init();
   }
 
@@ -13,25 +9,28 @@ class PopupManager {
     this.cacheElements();
     this.bindEvents();
     this.loadStatus();
-    this.loadStats();
+    // Статистика удалена
   }
 
   cacheElements() {
     this.elements = {
       statusValue: document.getElementById('statusValue'),
-      toggleSwitch: document.getElementById('toggleSwitch'),
-      toggleLabel: document.querySelector('.toggle-label'),
-      blockedCount: document.getElementById('blockedCount'),
-      redirectedCount: document.getElementById('redirectedCount'),
+      youtubeToggle: document.getElementById('youtubeToggle'),
+      tiktokToggle: document.getElementById('tiktokToggle'),
       reloadBtn: document.getElementById('reloadBtn'),
       settingsBtn: document.getElementById('settingsBtn')
     };
   }
 
   bindEvents() {
-    // Переключатель блокировки
-    this.elements.toggleSwitch.addEventListener('change', (e) => {
-      this.toggleBlocking(e.target.checked);
+    // Переключатель YouTube Shorts
+    this.elements.youtubeToggle.addEventListener('change', (e) => {
+      this.toggleYouTube(e.target.checked);
+    });
+
+    // Переключатель TikTok
+    this.elements.tiktokToggle.addEventListener('change', (e) => {
+      this.toggleTikTok(e.target.checked);
     });
 
     // Кнопка обновления страницы
@@ -47,51 +46,57 @@ class PopupManager {
 
   async loadStatus() {
     try {
-      const response = await chrome.runtime.sendMessage({ action: 'getStatus' });
-      this.updateStatus(response.enabled);
+      const result = await chrome.storage.sync.get(['shortsBlockerEnabled']);
+      const isEnabled = result.shortsBlockerEnabled !== false;
+      
+      this.elements.youtubeToggle.checked = isEnabled;
+      this.elements.tiktokToggle.checked = isEnabled;
+      
+      this.updateStatus(isEnabled);
     } catch (error) {
       console.error('Ошибка загрузки статуса:', error);
-      this.updateStatus(true); // По умолчанию включено
+      // По умолчанию включено
+      this.elements.youtubeToggle.checked = true;
+      this.elements.tiktokToggle.checked = true;
+      this.updateStatus(true);
     }
   }
 
-  updateStatus(enabled) {
-    this.elements.toggleSwitch.checked = enabled;
-    
-    if (enabled) {
+  updateStatus(anyEnabled) {
+    if (anyEnabled) {
       this.elements.statusValue.textContent = 'Активна';
       this.elements.statusValue.className = 'status-value';
-      this.elements.toggleLabel.textContent = 'Блокировка активна';
     } else {
       this.elements.statusValue.textContent = 'Отключена';
       this.elements.statusValue.className = 'status-value blocked';
-      this.elements.toggleLabel.textContent = 'Блокировка отключена';
     }
   }
 
-  async toggleBlocking(enabled) {
+  async toggleYouTube(enabled) {
     try {
-      await chrome.runtime.sendMessage({ 
-        action: 'setStatus', 
-        enabled: enabled 
-      });
-      
+      await chrome.storage.sync.set({ shortsBlockerEnabled: enabled });
       this.updateStatus(enabled);
+      this.showNotification(enabled ? 'Блокировка включена' : 'Блокировка отключена');
       
-      // Отправляем сообщение в content script
-      this.sendMessageToContentScript({
-        action: enabled ? 'enable' : 'disable'
-      });
-      
-      // Показываем уведомление
-      this.showNotification(
-        enabled ? 'Блокировка Shorts включена' : 'Блокировка Shorts отключена'
-      );
-      
+      // Синхронизируем оба переключателя
+      this.elements.tiktokToggle.checked = enabled;
     } catch (error) {
-      console.error('Ошибка изменения статуса:', error);
-      // Возвращаем переключатель в предыдущее состояние
-      this.elements.toggleSwitch.checked = !enabled;
+      console.error('Ошибка изменения настройки:', error);
+      this.elements.youtubeToggle.checked = !enabled;
+    }
+  }
+
+  async toggleTikTok(enabled) {
+    try {
+      await chrome.storage.sync.set({ shortsBlockerEnabled: enabled });
+      this.updateStatus(enabled);
+      this.showNotification(enabled ? 'Блокировка включена' : 'Блокировка отключена');
+      
+      // Синхронизируем оба переключателя
+      this.elements.youtubeToggle.checked = enabled;
+    } catch (error) {
+      console.error('Ошибка изменения настройки:', error);
+      this.elements.tiktokToggle.checked = !enabled;
     }
   }
 
@@ -105,28 +110,27 @@ class PopupManager {
   }
 
   openSettings() {
-    // Открываем страницу настроек расширения
-    chrome.runtime.openOptionsPage();
+    // Показываем справку по использованию
+    const helpText = `
+      🎯 Как использовать:
+      
+      • YouTube Shorts - включить/выключить блокировку Shorts
+      • TikTok - включить/выключить блокировку TikTok
+      • Обновить - применить изменения на странице
+      
+      📊 Функции:
+      • Отдельная блокировка YouTube Shorts
+      • Отдельная блокировка TikTok
+      • Автоматическое скрытие элементов
+      • Перенаправление на главные страницы
+      
+      🔧 Настройте блокировку по своему усмотрению!
+    `;
+    
+    this.showNotification(helpText, 8000); // Показываем 8 секунд
   }
 
-  async loadStats() {
-    try {
-      // Загружаем статистику из storage
-      const result = await chrome.storage.sync.get(['blockedCount', 'redirectedCount']);
-      
-      this.stats.blocked = result.blockedCount || 0;
-      this.stats.redirected = result.redirectedCount || 0;
-      
-      this.updateStatsDisplay();
-    } catch (error) {
-      console.error('Ошибка загрузки статистики:', error);
-    }
-  }
-
-  updateStatsDisplay() {
-    this.elements.blockedCount.textContent = this.stats.blocked;
-    this.elements.redirectedCount.textContent = this.stats.redirected;
-  }
+  // Функции статистики удалены
 
   async sendMessageToContentScript(message) {
     try {
@@ -143,7 +147,7 @@ class PopupManager {
     }
   }
 
-  showNotification(message) {
+  showNotification(message, duration = 2000) {
     // Создаем временное уведомление
     const notification = document.createElement('div');
     notification.textContent = message;
@@ -178,12 +182,12 @@ class PopupManager {
 
     document.body.appendChild(notification);
 
-    // Удаляем уведомление через 2 секунды
+    // Удаляем уведомление через указанное время
     setTimeout(() => {
       if (notification.parentNode) {
         notification.parentNode.removeChild(notification);
       }
-    }, 2000);
+    }, duration);
   }
 
   // Метод для обновления статистики
@@ -205,12 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
   new PopupManager();
 });
 
-// Слушаем сообщения от content script для обновления статистики
+// Слушаем сообщения от content script
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === 'updateStats') {
-    // Обновляем статистику в popup
-    if (window.popupManager) {
-      window.popupManager.updateStats(request.type, request.count);
-    }
-  }
+  // Обработка сообщений от content script
 });

@@ -1,33 +1,29 @@
-# DM Shorts Blocker
+# Time to Focus
 
-A Chrome and Firefox extension that blocks access to video shorts and hides related elements on the page.
+Расширение для Chrome, которое помогает сосредоточиться, блокируя отвлекающие YouTube Shorts. Автоматически скрывает Shorts и перенаправляет с страниц Shorts на главную страницу YouTube.
 
-## 🚀 Features
+## 🚀 Возможности
 
-- **Shorts Blocking**: Automatically redirects from shorts pages to homepage
-- **Element Hiding**: Removes shorts blocks from homepage and recommendations
-- **Link Blocking**: Prevents navigation to shorts links
-- **Notifications**: Shows notifications about blocked actions
-- **Statistics**: Tracks the number of blocked elements and redirects
-- **Management**: Simple interface to enable/disable blocking
+- **Блокировка Shorts**: Автоматически перенаправляет со страниц Shorts на главную страницу
+- **Скрытие элементов**: Удаляет блоки Shorts с главной страницы и рекомендаций
+- **Блокировка ссылок**: Предотвращает переходы по ссылкам на Shorts
+- **Статистика**: Отслеживает количество заблокированных элементов и перенаправлений
+- **Управление**: Простой интерфейс для включения/выключения блокировки
+- **Безопасность**: Все данные хранятся локально, никаких личных данных не собирается
 
-## 📦 Installation
+## 📦 Установка
 
-### Chrome/Edge
+### Chrome Web Store
+1. Перейдите в [Chrome Web Store](https://chrome.google.com/webstore)
+2. Найдите "Time to Focus"
+3. Нажмите "Установить"
 
-1. Download or clone this repository
-2. Open Chrome and go to `chrome://extensions/`
-3. Enable "Developer mode"
-4. Click "Load unpacked extension"
-5. Select the extension folder
-
-### Firefox
-
-1. Download or clone this repository
-2. Open Firefox and go to `about:debugging`
-3. Click "This Firefox"
-4. Click "Load Temporary Add-on"
-5. Select the `manifest.json` file from the extension folder
+### Ручная установка
+1. Скачайте файлы расширения
+2. Откройте Chrome и перейдите в `chrome://extensions/`
+3. Включите "Режим разработчика"
+4. Нажмите "Загрузить распакованное расширение"
+5. Выберите папку с расширением
 
 ## 🎯 Usage
 
@@ -85,52 +81,35 @@ The extension works automatically after installation. Main settings:
 2. Uses efficient CSS selectors
 3. Minimal DOM operations
 
-## 📝 License
+## 📝 Лицензия
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Этот проект распространяется бесплатно для личного использования.
 
-## 🤝 Contributing
+## 🤝 Поддержка
 
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details on how to submit pull requests, report bugs, and suggest features.
+Если у вас возникли проблемы или есть предложения по улучшению:
 
-## 📋 Code of Conduct
+1. Обратитесь к разработчику
+2. Опишите проблему подробно
+3. Укажите версию браузера и ОС
 
-This project adheres to a [Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code.
+## 🔄 Обновления
 
-## 🔒 Security
+Для обновления расширения:
 
-If you discover a security vulnerability, please report it privately. See our [Security Policy](SECURITY.md) for details.
+1. Скачайте новую версию
+2. Удалите старое расширение
+3. Установите новую версию
+4. Настройки сохранятся автоматически
 
-## 🤝 Support
+### Текущая версия: 1.0.3
 
-If you encounter problems or have suggestions for improvement:
-
-1. Create an Issue in the repository
-2. Describe the problem in detail
-3. Specify browser version and OS
-
-## 📋 Version History
-
-See [CHANGELOG.md](CHANGELOG.md) for a complete list of changes and version history.
-
-## 🔄 Updates
-
-To update the extension:
-
-1. Download new version
-2. Remove old extension
-3. Install new version
-4. Settings will be saved automatically
-
-### Current Version: 1.0.0
-
-- ✅ Chrome/Edge support
-- ✅ Firefox support
-- ✅ YouTube Shorts blocking
-- ✅ Element hiding
-- ✅ Statistics tracking
-- ✅ User interface
+- ✅ Поддержка Chrome/Edge
+- ✅ Блокировка YouTube Shorts
+- ✅ Скрытие элементов
+- ✅ Отслеживание статистики
+- ✅ Пользовательский интерфейс
 
 ---
 
-**Warning**: This extension is designed to increase productivity and reduce distractions. Use responsibly!
+**Предупреждение**: Это расширение предназначено для повышения продуктивности и уменьшения отвлекающих факторов. Используйте ответственно!

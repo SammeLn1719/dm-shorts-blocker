@@ -1,19 +1,21 @@
 {
   "manifest_version": 3,
-  "name": "DM Shorts Blocker",
+  "name": "Time to Focus",
   "version": "1.0.3",
-  "description": "Blocks access to video shorts and hides shorts blocks",
+  "description": "Помогает сосредоточиться, блокируя отвлекающие YouTube Shorts и TikTok. Автоматически скрывает Shorts и перенаправляет на главную страницу.",
+  "author": "DM Shorts Blocker Team",
   "permissions": [
     "activeTab",
     "storage",
     "webNavigation"
   ],
   "host_permissions": [
-    "*://*.youtube.com/*"
+    "*://*.youtube.com/*",
+    "*://*.tiktok.com/*"
   ],
   "content_scripts": [
     {
-      "matches": ["*://*.youtube.com/*"],
+      "matches": ["*://*.youtube.com/*", "*://*.tiktok.com/*"],
       "js": ["content.js"],
       "css": ["styles.css"],
       "run_at": "document_end"
@@ -24,11 +26,22 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "DM Shorts Blocker"
+    "default_title": "Time to Focus",
+    "default_icon": {
+      "16": "icons/shield_icon_16x16.png",
+      "48": "icons/shield_icon_48x48.png",
+      "128": "icons/shield_icon_128x128.png"
+    }
   },
   "icons": {
     "16": "icons/shield_icon_16x16.png",
     "48": "icons/shield_icon_48x48.png",
     "128": "icons/shield_icon_128x128.png"
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/*"],
+      "matches": ["*://*.youtube.com/*"]
+    }
+  ]
 }
